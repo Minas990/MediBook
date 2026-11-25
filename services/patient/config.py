@@ -1,0 +1,2 @@
+SERVICE_NAME = "patient"
+PORT = 5004

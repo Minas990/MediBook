@@ -1,0 +1,2 @@
+SERVICE_NAME = "billing"
+PORT = 5003

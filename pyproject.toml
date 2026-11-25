@@ -1,0 +1,15 @@
+[project]
+name = "medibook"
+version = "0.1.0"
+description = "MediBook - SOA clinic appointment system (Flask microservices)"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.0",
+    "mysql-connector-python>=8.4",
+    "requests>=2.31",
+    "werkzeug>=3.0",
+    "python-dotenv>=1.0",
+]
+
+[tool.uv]
+package = false

@@ -1,4 +1,4 @@
-INSERT INTO doctors (name, specialty, consultation_fee, room) VALUES
+INSERT IGNORE INTO doctors (name, specialty, consultation_fee, room) VALUES
 ('Dr. Mona Khaled', 'Cardiology',  600.00, 'A-101'),
 ('Dr. Hany Fawzy',  'ENT',         
 350.00, 'A-102'),
@@ -14,7 +14,7 @@ UNION ALL SELECT '2026-12-27', '10:30:00'
 UNION ALL SELECT '2026-12-28', '11:00:00'
 UNION ALL SELECT '2026-12-28', '11:30:00'
 ) t;
-INSERT INTO insurance_plans (plan_code, plan_name, coverage_percent, 
+INSERT IGNORE INTO insurance_plans (plan_code, plan_name, coverage_percent, 
 max_coverage) VALUES
 ('BASIC', 'Basic Health',     
 50.00, 200.00),
