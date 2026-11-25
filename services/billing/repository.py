@@ -2,7 +2,7 @@ import mysql.connector
 from mysql.connector import errorcode
 
 from common.db import get_cursor
-from common.errors import ConflictError
+from common.errors import ConflictError, NotFoundError
 
 PLAN_COLUMNS = "plan_code, plan_name, coverage_percent, max_coverage"
 INVOICE_COLUMNS = (
@@ -67,3 +67,32 @@ def create_invoice(
                 "INVOICE_EXISTS",
             ) from exc
         raise
+
+
+def cancel_invoice(appointment_id):
+    with get_cursor() as cur:
+        cur.execute(
+            "UPDATE invoices SET status = 'CANCELLED' "
+            "WHERE appointment_id = %s AND status = 'ISSUED'",
+            (appointment_id,),
+        )
+        if cur.rowcount == 0:
+            cur.execute(
+                "SELECT status FROM invoices WHERE appointment_id = %s",
+                (appointment_id,),
+            )
+            existing = cur.fetchone()
+            if existing is None:
+                raise NotFoundError(
+                    f"Invoice for appointment {appointment_id} not found"
+                )
+            raise ConflictError(
+                f"Invoice for appointment {appointment_id} is already cancelled",
+                "INVALID_STATUS",
+            )
+
+        cur.execute(
+            f"SELECT {INVOICE_COLUMNS} FROM invoices WHERE appointment_id = %s",
+            (appointment_id,),
+        )
+        return cur.fetchone()

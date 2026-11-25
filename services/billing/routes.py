@@ -118,3 +118,8 @@ def get_invoice(appointment_id):
     if invoice is None:
         raise NotFoundError(f"Invoice for appointment {appointment_id} not found")
     return jsonify(invoice)
+
+
+@billing_bp.put("/invoices/<int:appointment_id>/cancel")
+def cancel_invoice(appointment_id):
+    return jsonify(repository.cancel_invoice(appointment_id))
