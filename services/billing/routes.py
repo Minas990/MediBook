@@ -1,11 +1,11 @@
 from flask import Blueprint, jsonify
 
 from common.config import DOCTOR_SERVICE_URL, PATIENT_SERVICE_URL
-from common.errors import NotFoundError, ServiceUnavailableError
+from common.errors import ConflictError, NotFoundError, ServiceUnavailableError
 from common.http_client import call_service, json_body, raise_unless_status
 from common.validation import get_json_body
 from services.billing import pricing, repository
-from services.billing.validation import validate_quote
+from services.billing.validation import validate_invoice, validate_quote
 
 billing_bp = Blueprint("billing", __name__, url_prefix="/api/billing")
 
@@ -86,3 +86,35 @@ def quote():
             "total": breakdown["total"],
         }
     )
+
+
+@billing_bp.post("/invoices")
+def create_invoice():
+    data = validate_invoice(get_json_body())
+    appointment_id = data["appointment_id"]
+
+    if repository.find_invoice(appointment_id) is not None:
+        raise ConflictError(
+            f"Appointment {appointment_id} already has an invoice",
+            "INVOICE_EXISTS",
+        )
+
+    _, breakdown = _calculate(data["patient_id"], data["doctor_id"])
+    invoice = repository.create_invoice(
+        appointment_id,
+        data["patient_id"],
+        breakdown["consultation_fee"],
+        breakdown["loyalty_discount"],
+        breakdown["insurance_covered"],
+        breakdown["booking_fee"],
+        breakdown["total"],
+    )
+    return jsonify(invoice), 201
+
+
+@billing_bp.get("/invoices/<int:appointment_id>")
+def get_invoice(appointment_id):
+    invoice = repository.find_invoice(appointment_id)
+    if invoice is None:
+        raise NotFoundError(f"Invoice for appointment {appointment_id} not found")
+    return jsonify(invoice)

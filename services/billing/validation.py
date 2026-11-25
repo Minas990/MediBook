@@ -6,3 +6,11 @@ def validate_quote(body):
         "patient_id": require_positive_int(body, "patient_id"),
         "doctor_id": require_positive_int(body, "doctor_id"),
     }
+
+
+def validate_invoice(body):
+    return {
+        "appointment_id": require_positive_int(body, "appointment_id"),
+        "patient_id": require_positive_int(body, "patient_id"),
+        "doctor_id": require_positive_int(body, "doctor_id"),
+    }
