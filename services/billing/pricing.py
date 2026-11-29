@@ -1,6 +1,6 @@
 from decimal import ROUND_HALF_UP, Decimal
 
-from common.config import (
+from services.billing.config import (
     BOOKING_FEE,
     LOYALTY_DISCOUNT_PERCENT,
     LOYALTY_THRESHOLD,
