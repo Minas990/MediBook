@@ -1,0 +1,29 @@
+<fmt:setLocale value="en_US"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><c:out value="${pageTitle}"/> - <c:out value="${applicationScope.clinicName}"/></title>
+  <link rel="stylesheet" href="${ctx}/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <c:choose>
+    <c:when test="${not empty sessionScope.patientId}">
+      <a class="brand" href="${ctx}/doctors"><c:out value="${applicationScope.clinicName}"/></a>
+      <nav class="nav">
+        <a href="${ctx}/doctors">Doctors</a>
+        <span class="who"><c:out value="${sessionScope.patientName}"/></span>
+        <form method="post" action="${ctx}/logout" class="inline">
+          <button type="submit" class="link-btn">Log out</button>
+        </form>
+      </nav>
+    </c:when>
+    <c:otherwise>
+      <a class="brand" href="${ctx}/login.jsp"><c:out value="${applicationScope.clinicName}"/></a>
+    </c:otherwise>
+  </c:choose>
+</header>
+<main class="page">

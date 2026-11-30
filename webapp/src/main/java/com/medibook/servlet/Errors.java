@@ -1,0 +1,46 @@
+package com.medibook.servlet;
+
+import com.medibook.client.ApiResponse;
+import com.medibook.client.ServiceUnavailableException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+/** One way to show every failure: forward to error.jsp with a friendly message. */
+final class Errors {
+
+    private Errors() {
+    }
+
+    /** backUrl is relative to the application, e.g. "/register.jsp". */
+    static void show(HttpServletRequest req, HttpServletResponse resp, String message, String backUrl)
+            throws ServletException, IOException {
+        req.setAttribute("errorMessage", message);
+        req.setAttribute("backUrl", backUrl);
+        req.getRequestDispatcher("/error.jsp").forward(req, resp);
+    }
+
+    static void fromResponse(HttpServletRequest req, HttpServletResponse resp, ApiResponse reply, String backUrl)
+            throws ServletException, IOException {
+        show(req, resp, reply.errorMessage(), backUrl);
+    }
+
+    static void unavailable(HttpServletRequest req, HttpServletResponse resp, String backUrl)
+            throws ServletException, IOException {
+        show(req, resp, ServiceUnavailableException.USER_MESSAGE, backUrl);
+    }
+
+    static void unexpectedReply(HttpServletRequest req, HttpServletResponse resp, String backUrl)
+            throws ServletException, IOException {
+        show(req, resp, "The service answered with data this page cannot read", backUrl);
+    }
+
+    static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+}
