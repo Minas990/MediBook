@@ -1,2 +1,11 @@
+from common.config import (
+    APPOINTMENT_SERVICE_URL,
+    BILLING_SERVICE_URL,
+    CLINIC_NAME,
+    DOCTOR_SERVICE_URL,
+    PATIENT_SERVICE_URL,
+    TEAM_NUMBER,
+)
+
 SERVICE_NAME = "notification"
 PORT = 5005
