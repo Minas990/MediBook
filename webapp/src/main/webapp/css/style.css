@@ -138,8 +138,50 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
 .form .actions .btn { margin-top: 0; }
 
+/* doctor dashboard preview */
+.dashboard-heading, .dashboard-section-heading {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+}
+.dashboard-heading { margin-bottom: 1.25rem; }
+.eyebrow {
+  margin: 0 0 .35rem; color: var(--primary); font-size: .75rem;
+  font-weight: 700; letter-spacing: .12em;
+}
+.preview-badge, .schedule-date {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 999px; padding: .3rem .75rem;
+  background: var(--surface); color: var(--muted); font-size: .85rem; font-weight: 600;
+}
+.dashboard-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0;
+}
+.stat-card {
+  display: flex; flex-direction: column; gap: .35rem; min-height: 135px;
+  padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
+}
+.stat-label { color: var(--muted); font-size: .9rem; font-weight: 600; }
+.stat-value { color: var(--primary); font-size: 2rem; line-height: 1.2; }
+.stat-caption { color: var(--muted); font-size: .8rem; }
+.dashboard-appointments { margin-top: 1.5rem; }
+.dashboard-section-heading { align-items: center; margin-bottom: 1rem; }
+.dashboard-section-heading h2 { margin-bottom: .2rem; }
+.table-scroll { overflow-x: auto; }
+.appointment-table { width: 100%; border-collapse: collapse; text-align: left; }
+.appointment-table th, .appointment-table td {
+  padding: .8rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top;
+}
+.appointment-table th { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.table-empty { padding: 2rem 1rem !important; color: var(--muted); text-align: center; }
+.table-empty strong, .table-empty span { display: block; }
+.table-empty strong { margin-bottom: .25rem; color: var(--ink); }
+.dashboard-actions { margin-top: 1.25rem; }
+
 @media (max-width: 600px) {
   .doctor { grid-template-columns: 1fr; gap: .6rem; }
   .doctor-fee { align-items: flex-start; }
   .topbar { padding: .75rem 1rem; }
+  .nav { flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+  .dashboard-stats { grid-template-columns: 1fr; }
+  .dashboard-section-heading { align-items: flex-start; flex-direction: column; }
 }

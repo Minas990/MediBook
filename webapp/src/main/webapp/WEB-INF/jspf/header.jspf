@@ -15,6 +15,7 @@
       <a class="brand" href="${ctx}/doctors"><c:out value="${applicationScope.clinicName}"/></a>
       <nav class="nav">
         <a href="${ctx}/doctors">Doctors</a>
+        <a href="${ctx}/doctor-dashboard.jsp">Doctor dashboard (preview)</a>
         <span class="who"><c:out value="${sessionScope.patientName}"/></span>
         <form method="post" action="${ctx}/logout" class="inline">
           <button type="submit" class="link-btn">Log out</button>
@@ -23,6 +24,10 @@
     </c:when>
     <c:otherwise>
       <a class="brand" href="${ctx}/login.jsp"><c:out value="${applicationScope.clinicName}"/></a>
+      <nav class="nav">
+        <a href="${ctx}/doctor-dashboard.jsp">Doctor dashboard</a>
+        <a href="${ctx}/login.jsp">Patient login</a>
+      </nav>
     </c:otherwise>
   </c:choose>
 </header>
