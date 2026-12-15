@@ -1,6 +1,6 @@
-from flask import Blueprint, jsonify, request
+﻿from flask import Blueprint, jsonify, request
 
-from common.errors import NotFoundError, ValidationError
+from common.errors import NotFoundError
 from common.validation import get_json_body
 from services.appointment import repository, service
 
@@ -22,13 +22,19 @@ def get_appointment(appointment_id):
 
 @appointments_bp.get("")
 def list_appointments():
-    raw = request.args.get("patient_id")
-    if raw is None or raw.strip() == "":
-        raise ValidationError("Query parameter 'patient_id' is required")
-    try:
-        patient_id = int(raw)
-    except ValueError:
-        raise ValidationError("'patient_id' must be a positive integer") from None
-    if patient_id <= 0:
-        raise ValidationError("'patient_id' must be a positive integer")
-    return jsonify(repository.find_by_patient(patient_id))
+    return jsonify(service.list_appointments(request.args))
+
+
+@appointments_bp.put("/<int:appointment_id>/cancel")
+def cancel_appointment(appointment_id):
+    return jsonify(service.cancel(appointment_id))
+
+
+@appointments_bp.put("/<int:appointment_id>/complete")
+def complete_appointment(appointment_id):
+    return jsonify(service.complete(appointment_id))
+
+
+@appointments_bp.put("/<int:appointment_id>/reschedule")
+def reschedule_appointment(appointment_id):
+    return jsonify(service.reschedule(appointment_id, get_json_body()))

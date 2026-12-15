@@ -1,4 +1,4 @@
-from common.db import get_cursor
+﻿from common.db import get_cursor
 
 COLUMNS = (
     "appointment_id, patient_id, doctor_id, slot_id, reason, status, "
@@ -35,9 +35,40 @@ def find_by_patient(patient_id):
         return cur.fetchall()
 
 
+def find_by_doctor(doctor_id):
+    with get_cursor() as cur:
+        cur.execute(
+            f"SELECT {COLUMNS} FROM appointments WHERE doctor_id = %s "
+            "ORDER BY created_at DESC, appointment_id DESC",
+            (doctor_id,),
+        )
+        return cur.fetchall()
+
+
 def update_status(appointment_id, status):
     with get_cursor() as cur:
         cur.execute(
             "UPDATE appointments SET status = %s WHERE appointment_id = %s",
             (status, appointment_id),
         )
+        return cur.rowcount
+
+
+def update_status_if_confirmed(appointment_id, new_status):
+    with get_cursor() as cur:
+        cur.execute(
+            "UPDATE appointments SET status = %s "
+            "WHERE appointment_id = %s AND status = 'CONFIRMED'",
+            (new_status, appointment_id),
+        )
+        return cur.rowcount
+
+
+def reschedule(appointment_id, new_slot_id):
+    with get_cursor() as cur:
+        cur.execute(
+            "UPDATE appointments SET slot_id = %s "
+            "WHERE appointment_id = %s AND status = 'CONFIRMED'",
+            (new_slot_id, appointment_id),
+        )
+        return cur.rowcount

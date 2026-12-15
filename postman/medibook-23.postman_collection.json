@@ -52,6 +52,42 @@
     {
       "key": "appointment_id",
       "value": ""
+    },
+    {
+      "key": "cancel_slot_id",
+      "value": "19"
+    },
+    {
+      "key": "complete_slot_id",
+      "value": "21"
+    },
+    {
+      "key": "reschedule_from_slot_id",
+      "value": "22"
+    },
+    {
+      "key": "reschedule_to_slot_id",
+      "value": "23"
+    },
+    {
+      "key": "other_doctor_slot_id",
+      "value": "1"
+    },
+    {
+      "key": "dashboard_date",
+      "value": "2026-12-27"
+    },
+    {
+      "key": "cancel_appointment_id",
+      "value": ""
+    },
+    {
+      "key": "complete_appointment_id",
+      "value": ""
+    },
+    {
+      "key": "reschedule_appointment_id",
+      "value": ""
     }
   ],
   "item": [
@@ -2223,6 +2259,462 @@
                 "exec": [
                   "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
                   "pm.test(\"Error code is VALIDATION_ERROR\", function () { var j = pm.response.json(); pm.expect(j.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(j.error.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9 Phase 3 - Appointment lifecycle",
+      "description": "Phase 3 endpoints. Uses dedicated slots; run top-to-bottom. Requires services up. For 503 tests, stop the named service manually and run the request.",
+      "item": [
+        {
+          "name": "Setup - book appointment for cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/book"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": \"{{gold_patient_id}}\",\n  \"doctor_id\": \"{{book_doctor_id}}\",\n  \"slot_id\": \"{{cancel_slot_id}}\",\n  \"reason\": \"Cancel test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function(){ pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('cancel_appointment_id', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel - success",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{cancel_appointment_id}}/cancel"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+                  "pm.test('status CANCELLED', function(){ pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel - already cancelled (409 INVALID_STATUS)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{cancel_appointment_id}}/cancel"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function(){ pm.response.to.have.status(409); });",
+                  "pm.test('INVALID_STATUS', function(){ pm.expect(pm.response.json().error.code).to.eql('INVALID_STATUS'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel - not found (404)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/999999/cancel"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function(){ pm.response.to.have.status(404); });",
+                  "pm.test('NOT_FOUND', function(){ pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup - book appointment for complete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/book"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": \"{{gold_patient_id}}\",\n  \"doctor_id\": \"{{book_doctor_id}}\",\n  \"slot_id\": \"{{complete_slot_id}}\",\n  \"reason\": \"Complete test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function(){ pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('complete_appointment_id', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete - success",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{complete_appointment_id}}/complete"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+                  "pm.test('status COMPLETED', function(){ pm.expect(pm.response.json().status).to.eql('COMPLETED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete - already completed (409 INVALID_STATUS)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{complete_appointment_id}}/complete"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function(){ pm.response.to.have.status(409); });",
+                  "pm.test('INVALID_STATUS', function(){ pm.expect(pm.response.json().error.code).to.eql('INVALID_STATUS'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup - book appointment for reschedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/book"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": \"{{gold_patient_id}}\",\n  \"doctor_id\": \"{{book_doctor_id}}\",\n  \"slot_id\": \"{{reschedule_from_slot_id}}\",\n  \"reason\": \"Reschedule test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function(){ pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('reschedule_appointment_id', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule - success",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{reschedule_appointment_id}}/reschedule"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{reschedule_to_slot_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+                  "pm.test('slot updated', function(){ pm.expect(pm.response.json().slot_id).to.eql(Number(pm.collectionVariables.get('reschedule_to_slot_id'))); });",
+                  "pm.test('status CONFIRMED', function(){ pm.expect(pm.response.json().status).to.eql('CONFIRMED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule - booked slot (409 SLOT_NOT_AVAILABLE)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{reschedule_appointment_id}}/reschedule"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{book_slot_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function(){ pm.response.to.have.status(409); });",
+                  "pm.test('SLOT_NOT_AVAILABLE', function(){ pm.expect(pm.response.json().error.code).to.eql('SLOT_NOT_AVAILABLE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule - other doctor's slot (400 VALIDATION_ERROR)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{reschedule_appointment_id}}/reschedule"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{other_doctor_slot_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function(){ pm.response.to.have.status(400); });",
+                  "pm.test('VALIDATION_ERROR', function(){ pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule - missing new_slot_id (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments/{{reschedule_appointment_id}}/reschedule"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard - by doctor and date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments?doctor_id={{book_doctor_id}}&date={{dashboard_date}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+                  "pm.test('returns array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard - missing params (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments?doctor_id={{book_doctor_id}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function(){ pm.response.to.have.status(400); });",
+                  "pm.test('VALIDATION_ERROR', function(){ pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard - invalid date (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments?doctor_id={{book_doctor_id}}&date=12-27-2026"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function(){ pm.response.to.have.status(400); });",
+                  "pm.test('VALIDATION_ERROR', function(){ pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard - unknown doctor (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/api/appointments?doctor_id=999999&date={{dashboard_date}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function(){ pm.response.to.have.status(404); });",
+                  "pm.test('NOT_FOUND', function(){ pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'); });"
                 ]
               }
             }
