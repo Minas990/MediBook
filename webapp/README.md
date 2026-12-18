@@ -28,7 +28,9 @@ After changing the code: stop Tomcat, delete `webapps/medibook.war` and the fold
 | `slots.jsp` | `/slots` | Doctor `GET /api/doctors/{id}` and `.../slots` |
 | `book.jsp` | `/quote` | Doctor (doctor, slot) and Billing `POST /api/billing/quote` |
 | `confirmation.jsp` | `/book`, `/confirmation` | Appointment `POST /api/appointments/book` |
-| `error.jsp` | used by every servlet | shows the service's `error.message` |
+| `error.jsp` | used by every servlet and by `WEB-INF/web.xml` error mappings | shows the service's `error.message` (or a friendly message for container 404/500 errors), never a stack trace |
+
+Every 4xx/5xx reply is forwarded to `error.jsp` by `Errors` with the service error message and code; connection failures show the friendly "service unavailable" message. Container errors and uncaught exceptions are also mapped to `error.jsp` in `WEB-INF/web.xml`.
 
 Every page except login and register redirects to `login.jsp` when there is no session (`AuthFilter`).
 
