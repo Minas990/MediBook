@@ -410,22 +410,23 @@ Current implementation note: the Phase 1 and Phase 2 pages (register, login, doc
 
 Import [`postman/medibook-23.postman_collection.json`](postman/medibook-23.postman_collection.json) into Postman. Start MySQL and all five services, switch the Collection Runner to the collection, and run all folders top to bottom.
 
-The collection has **9 folders / 105 requests** with automated `pm.test` checks for status codes, JSON shape, team pricing, error codes and database side effects:
+The collection has **9 folders / 119 requests** with automated `pm.test` checks for status codes, JSON shape, team pricing, error codes and database side effects:
 
 | Folder | Coverage |
 |---|---|
 | 0. Health checks | `GET /health` on all five services |
-| 1. Doctor & Schedule | list/filter/get doctors, slots by date, get/reserve/release slot, 404/400/409 cases including atomic double-reserve |
-| 2. Patient | register (no insurance, GOLD), duplicate email, validation errors, login success/failure, profile, visits |
-| 3. Billing | plans, quotes (GOLD, no insurance, loyalty threshold), quote/invoice errors |
-| 4. Appointment booking | successful booking orchestration, price response, duplicate slot 409, validation/404 errors, list by patient, Patient->Appointment composition |
+| 1. Doctor & Schedule | list/filter/get doctors, slots by date, booked slot hidden from available slots, get/reserve/release slot, 404/400/409 cases including atomic double-reserve |
+| 2. Patient | register (no insurance, GOLD, BASIC), duplicate email, validation errors, login success/failure, profile, visits |
+| 3. Billing | plans, quotes (GOLD, BASIC under cap and capped at `max_coverage`, no insurance, loyalty threshold), quote/invoice errors |
+| 4. Appointment booking | successful booking orchestration, price response, duplicate slot 409, validation/404 errors, list by patient (including 400/404), Patient->Appointment composition |
 | 5. Billing invoice | invoice created by booking, duplicate invoice 409, cancel invoice, double cancel 409 |
-| 6. Notification | send COMPLETED (2 rows logged), invalid type/missing ID/404, list by patient |
-| 7. Lifecycle | cancel (slot released), complete (patient visits incremented), F2 reschedule (slot swap, same doctor, error cases), F1 dashboard filter |
+| 6. Notification | send COMPLETED (2 rows logged), invalid/missing type, missing ID/404, list by patient (including 400 for missing/invalid `patient_id`) |
+| 7. Lifecycle | cancel (slot released), complete (patient visits incremented), F2 reschedule (slot swap, same doctor, 400/404/409 error cases), F1 dashboard filter (400/404 cases), notification log check (all four types) |
 | 8. Cleanup | cancels rescheduled appointment and releases slots 17–20 so the collection can be run again |
 
 Notes:
 
+- Numeric IDs in raw JSON bodies use unquoted variables (for example `"patient_id": {{patient_id}}`) so they are sent as JSON numbers; quoting them sends strings and the services reject them with `400 VALIDATION_ERROR`.
 - The collection creates fresh patients with unique emails (`Date.now()`) and uses seeded slots 17–20 of doctor 5. For a guaranteed clean run use `docker compose down -v` then `docker compose up -d` before running.
 - The Cleanup folder returns all slots used by the run to `AVAILABLE`; after a successful run you can run the collection again.
 - The collection cannot trigger a dependency-down 503 by itself. To check it manually, stop one service (for example Billing or Notification) and call an endpoint that depends on it (for example `POST /api/appointments/book`, `POST /api/billing/quote`, or `POST /api/notifications/send`); the dependent endpoint must return `503` with `{"error": {"code": "SERVICE_UNAVAILABLE", ...}}`, never an HTML error page or stack trace.
