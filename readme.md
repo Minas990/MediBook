@@ -6,19 +6,6 @@ MediBook is a booking and billing system for a private clinic. Patients register
 
 The system is split into **one Java JSP/Servlet web application** (UI + API gateway) and **five Python Flask microservices**. Each service owns one business area, runs on its own port, and owns its own database tables. Services communicate only through REST/JSON APIs; no service reads another service's tables.
 
-## Team
-
-| Name | Student ID | Role / ownership |
-|---|---|---|
-| `<NAME>` | `<ID>` | Doctor & Schedule service |
-| `<NAME>` | `<ID>` | Patient service |
-| `<NAME>` | `<ID>` | Billing service |
-| `<NAME>` | `<ID>` | Appointment service |
-| `<NAME>` | `<ID>` | Notification service |
-| `<NAME>` | `<ID>` | JSP web application / integration |
-
-> Replace `<NAME>` and `<ID>` with the team members before submission.
-
 ## Team parameters (T = 23)
 
 | Parameter | Value |

@@ -27,11 +27,11 @@ public final class AppConfig {
     public static final int BOOKING_FEE = 20 + TEAM_NUMBER;
     public static final int LOYALTY_THRESHOLD = 3 + (TEAM_NUMBER % 3);
 
-    public static final String APPOINTMENT_URL = url("appointment.url");
-    public static final String DOCTOR_URL = url("doctor.url");
-    public static final String BILLING_URL = url("billing.url");
-    public static final String PATIENT_URL = url("patient.url");
-    public static final String NOTIFICATION_URL = url("notification.url");
+    public static final String APPOINTMENT_URL = url("appointment.url", "APPOINTMENT_SERVICE_URL");
+    public static final String DOCTOR_URL = url("doctor.url", "DOCTOR_SERVICE_URL");
+    public static final String BILLING_URL = url("billing.url", "BILLING_SERVICE_URL");
+    public static final String PATIENT_URL = url("patient.url", "PATIENT_SERVICE_URL");
+    public static final String NOTIFICATION_URL = url("notification.url", "NOTIFICATION_SERVICE_URL");
 
     public static final int CONNECT_TIMEOUT_SECONDS = Integer.parseInt(PROPS.getProperty("http.connect.timeout", "3").trim());
     public static final int REQUEST_TIMEOUT_SECONDS = Integer.parseInt(PROPS.getProperty("http.request.timeout", "5").trim());
@@ -39,8 +39,9 @@ public final class AppConfig {
     private AppConfig() {
     }
 
-    private static String url(String key) {
-        String value = PROPS.getProperty(key);
+    private static String url(String key, String envVar) {
+        String envValue = System.getenv(envVar);
+        String value = (envValue != null && !envValue.isBlank()) ? envValue : PROPS.getProperty(key);
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("Missing " + key + " in config.properties");
         }

@@ -17,7 +17,8 @@ import java.util.Set;
 public class AuthFilter implements Filter {
 
         private static final Set<String> PUBLIC_PATHS = Set.of(
-            "/login.jsp", "/register.jsp", "/login", "/register", "/doctor-dashboard.jsp");
+            "/login.jsp", "/register.jsp", "/login", "/register",
+            "/doctor", "/doctor.jsp", "/doctor-dashboard", "/doctor-dashboard.jsp");
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)

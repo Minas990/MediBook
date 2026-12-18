@@ -177,6 +177,20 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 .table-empty strong { margin-bottom: .25rem; color: var(--ink); }
 .dashboard-actions { margin-top: 1.25rem; }
 
+.status-badge {
+  display: inline-block; padding: .2rem .55rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 700; letter-spacing: .02em;
+}
+.status-CONFIRMED { background: #e6f4ea; color: #137333; }
+.status-COMPLETED { background: #e8f0fe; color: #1967d2; }
+.status-CANCELLED { background: #fce8e6; color: #c5221f; }
+.btn.danger { background: #c5221f; border-color: #c5221f; color: #fff; }
+.btn.danger:hover { background: #a51b18; border-color: #a51b18; }
+.row-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.reschedule-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.reschedule-form select { padding: .35rem .5rem; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; font-size: .85rem; }
+.filter input[type="date"] { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; }
+
 @media (max-width: 600px) {
   .doctor { grid-template-columns: 1fr; gap: .6rem; }
   .doctor-fee { align-items: flex-start; }

@@ -75,6 +75,7 @@
 </section>
 
 <div class="actions">
+  <a class="btn" href="${ctx}/my-appointments">My appointments</a>
   <a class="btn" href="${ctx}/doctors">Back to doctors</a>
 </div>
 
