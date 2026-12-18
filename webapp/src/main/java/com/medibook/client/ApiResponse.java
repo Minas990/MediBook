@@ -51,14 +51,29 @@ public class ApiResponse {
         }
     }
 
-    /** The service error.message, or a generic text if the reply has no error body. */
-    public String errorMessage() {
+    /** The parsed "error" object from the service's standard error body, or null. */
+    private JsonObject errorObject() {
         JsonObject root = asObject();
         if (root != null && root.has("error") && root.get("error").isJsonObject()) {
-            JsonObject error = root.getAsJsonObject("error");
-            if (error.has("message") && error.get("message").isJsonPrimitive()) {
-                return error.get("message").getAsString();
-            }
+            return root.getAsJsonObject("error");
+        }
+        return null;
+    }
+
+    /** The service error.code, or null if the reply has no standard error body. */
+    public String errorCode() {
+        JsonObject error = errorObject();
+        if (error != null && error.has("code") && error.get("code").isJsonPrimitive()) {
+            return error.get("code").getAsString();
+        }
+        return null;
+    }
+
+    /** The service error.message, or a generic text if the reply has no error body. */
+    public String errorMessage() {
+        JsonObject error = errorObject();
+        if (error != null && error.has("message") && error.get("message").isJsonPrimitive()) {
+            return error.get("message").getAsString();
         }
         return "The service answered with an unexpected reply (HTTP " + status + ")";
     }
